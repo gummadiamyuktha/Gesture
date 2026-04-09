@@ -1,0 +1,602 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.app{background:#020205;min-height:800px;padding:14px;font-family:'Orbitron',monospace;color:#fff;overflow:hidden;position:relative}
+.bg-canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.scanline{position:absolute;top:0;left:0;right:0;height:2px;animation:scan 4s linear infinite;pointer-events:none;z-index:1;opacity:0.5}
+@keyframes scan{0%{top:-2px}100%{top:100%}}
+.ripple-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.2;z-index:0}
+.content{position:relative;z-index:2}
+.celeb-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 0.3s}
+.celeb-overlay.show{opacity:1}
+.celeb-bg{position:absolute;inset:0;background:radial-gradient(circle at center,var(--cc)44,#020205dd)}
+.celeb-emoji{font-size:90px;animation:cepop 0.6s cubic-bezier(0.34,1.56,0.64,1);position:relative;z-index:2}
+@keyframes cepop{0%{transform:scale(0) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.celeb-name{font-size:22px;font-weight:900;letter-spacing:5px;text-transform:uppercase;position:relative;z-index:2;margin-top:10px;animation:ctin 0.5s ease-out 0.2s backwards;text-align:center;padding:0 16px}
+@keyframes ctin{0%{transform:translateY(20px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.celeb-comm{font-size:12px;letter-spacing:3px;text-transform:uppercase;position:relative;z-index:2;margin-top:6px;opacity:0.8;animation:ctin 0.5s ease-out 0.35s backwards;text-align:center}
+.celeb-creator{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:9px;color:#ffffff44;letter-spacing:3px;text-transform:uppercase;z-index:2}
+.celeb-parts{position:absolute;inset:0;z-index:1;pointer-events:none}
+.intro-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:#020205;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.intro-logo{font-size:11px;color:#C2185B;letter-spacing:5px;text-transform:uppercase;margin-bottom:24px;opacity:0;animation:fadein 0.8s ease-out 0.3s forwards}
+.intro-title{font-size:clamp(28px,5vw,52px);font-weight:900;letter-spacing:6px;text-transform:uppercase;text-align:center;opacity:0;animation:fadein 0.8s ease-out 0.6s forwards;background:linear-gradient(135deg,#fff,#ff6b9d,#C2185B,#ff006e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;padding:0 20px}
+.intro-sub{font-size:11px;color:#ffffff55;letter-spacing:5px;text-transform:uppercase;margin-top:12px;opacity:0;animation:fadein 0.8s ease-out 0.9s forwards;text-align:center}
+.intro-line{width:0;height:1px;background:linear-gradient(90deg,transparent,#C2185B,transparent);margin:20px auto;opacity:0;animation:line-grow 0.8s ease-out 1.1s forwards}
+@keyframes line-grow{0%{width:0;opacity:0}100%{width:200px;opacity:1}}
+.intro-creator{font-size:10px;letter-spacing:4px;text-transform:uppercase;margin-top:4px;opacity:0;animation:fadein 0.8s ease-out 1.2s forwards;text-align:center;color:#ffffff66}
+.intro-creator span{color:#C2185B;font-weight:700}
+.intro-progress{width:180px;height:2px;background:#ffffff11;border-radius:1px;margin-top:28px;overflow:hidden;opacity:0;animation:fadein 0.5s ease-out 1.5s forwards}
+.intro-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#C2185B,#ff006e);animation:progress-fill 1.8s ease-out 1.6s forwards}
+@keyframes progress-fill{0%{width:0}100%{width:100%}}
+@keyframes fadein{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+.lock-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:90;background:#020205f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lock-rings{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.lock-ring{position:absolute;border-radius:50%;border:1px solid;animation:ring-spin var(--spd) linear infinite}
+.lock-ring:nth-child(1){width:120px;height:120px;border-color:#C2185B44;--spd:4s}
+.lock-ring:nth-child(2){width:90px;height:90px;border-color:#ff006e33;--spd:3s;animation-direction:reverse}
+.lock-ring:nth-child(3){width:60px;height:60px;border-color:#C2185B66;--spd:2s}
+@keyframes ring-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.lock-emoji{font-size:40px;position:relative;z-index:2;animation:lpulse 1.5s ease-in-out infinite}
+@keyframes lpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.lock-title{font-size:20px;font-weight:900;letter-spacing:4px;color:#ff6b6b;text-transform:uppercase}
+.lock-sub{font-size:9px;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:0 30px;line-height:2.2}
+.lock-badge{font-size:11px;color:#ff6b9d;letter-spacing:2px;text-transform:uppercase;padding:10px 24px;border:1.5px solid #ff6b9d44;border-radius:30px;animation:gbadge 2s ease-in-out infinite;text-align:center}
+@keyframes gbadge{0%,100%{box-shadow:none;border-color:#ff6b9d33}50%{box-shadow:0 0 20px #ff6b9d33;border-color:#ff6b9d88}}
+.lock-creator-badge{background:linear-gradient(135deg,#C2185B22,#ff006e11);border:1px solid #C2185B44;border-radius:20px;padding:8px 20px;text-align:center}
+.lcb-name{font-size:11px;font-weight:700;color:#ff6b9d;letter-spacing:2px;text-transform:uppercase}
+.lcb-role{font-size:8px;color:#ffffff44;letter-spacing:2px;margin-top:2px}
+.lock-btn-manual{background:transparent;border:1px solid #ffffff11;color:#ffffff44;font-size:9px;font-weight:700;padding:8px 20px;border-radius:16px;cursor:pointer;letter-spacing:2px;font-family:inherit;text-transform:uppercase}
+.gg-wrap{background:#ffffff06;border:1px solid #ffffff08;border-radius:12px;padding:10px 16px}
+.gg-title{font-size:7px;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;text-align:center}
+.gg-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gg-item{text-align:center;font-size:8px;color:#ffffff55;background:#ffffff05;border-radius:8px;padding:6px 8px;min-width:50px}
+.gg-emoji{font-size:16px;display:block;margin-bottom:2px}
+.particle{position:absolute;pointer-events:none;animation:pfade 1.2s ease-out forwards;z-index:10}
+@keyframes pfade{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.ball{position:absolute;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:10;animation:ballfly var(--dur) cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes ballfly{0%{left:var(--sx);top:var(--sy);opacity:1;transform:scale(1) rotate(0deg)}100%{left:var(--ex);top:var(--ey);opacity:0;transform:scale(0.2) rotate(900deg)}}
+.shaka-pop{position:absolute;font-size:50px;pointer-events:none;z-index:15;animation:spop 1.5s ease-out forwards}
+@keyframes spop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:1}35%{transform:translate(-50%,-60%) scale(2.5) rotate(20deg);opacity:1}100%{transform:translate(-50%,-180%) scale(0.2) rotate(-15deg);opacity:0}}
+.header{text-align:center;margin-bottom:10px}
+.player-name{font-size:24px;font-weight:900;letter-spacing:5px;text-transform:uppercase;background:linear-gradient(135deg,#ff6b9d,#C2185B,#ff006e,#ffcc00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradient-shift 4s ease-in-out infinite}
+@keyframes gradient-shift{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(15deg)}}
+.player-sub{font-size:7px;letter-spacing:5px;opacity:0.4;margin-top:3px;text-transform:uppercase;font-family:'Rajdhani',sans-serif}
+.rank-row{display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rank-pill{font-size:8px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+.creator-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;padding:5px 12px;background:linear-gradient(135deg,#C2185B11,#ff006e08);border:0.5px solid #C2185B33;border-radius:20px;width:fit-content;margin-left:auto;margin-right:auto}
+.cb-dot{width:6px;height:6px;border-radius:50%;background:#C2185B;animation:dot-pulse 1.5s ease-in-out infinite}
+@keyframes dot-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.cb-text{font-size:8px;color:#ff6b9d;letter-spacing:2px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;font-weight:600}
+.cb-name{font-size:8px;color:#ffffff55;letter-spacing:1px;font-family:'Rajdhani',sans-serif}
+.power-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.power-wrap{flex:1}
+.power-label{font-size:7px;letter-spacing:2px;margin-bottom:3px;color:#C2185B;text-transform:uppercase}
+.power-bar{height:4px;background:#0a0a12;border-radius:3px;overflow:hidden;border:0.5px solid #ffffff0a}
+.power-fill{height:100%;width:0%;background:linear-gradient(90deg,#C2185B,#ff006e,#ffcc00);border-radius:3px;transition:width 0.5s}
+.streak-badge{font-size:9px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:1px;white-space:nowrap;min-width:72px;text-align:center;transition:all 0.3s;border:1px solid #C2185B44;background:#C2185B11;color:#ff6b9d}
+.streak-badge.mega{animation:mpulse 0.4s ease-in-out infinite alternate}
+@keyframes mpulse{0%{transform:scale(1)}100%{transform:scale(1.1)}}
+.lock-btn{background:#ff6b6b11;border:1px solid #ff6b6b33;color:#ff6b6b;font-size:8px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;letter-spacing:1px;font-family:inherit;text-transform:uppercase}
+.lb-btn{background:transparent;border:1px solid #ffffff11;color:#ffffff44;font-size:8px;font-weight:700;padding:4px 8px;border-radius:6px;cursor:pointer;letter-spacing:1px;font-family:inherit;text-transform:uppercase}
+.goat-banner{display:none;text-align:center;padding:8px;border-radius:8px;margin-bottom:8px;border:1px solid #ffcc0044;background:#0a0800}
+.goat-banner.show{display:block;animation:gin 0.5s ease-out}
+@keyframes gin{0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.goat-text{font-size:15px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#ffcc00,#ff6b9d,#ffcc00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lb-panel{display:none;border-radius:10px;padding:12px;margin-bottom:8px;background:#080810;border:1px solid #ffffff0a}
+.lb-panel.show{display:block}
+.lb-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:#ff6b9d}
+.lb-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;margin-bottom:3px;background:#0f0f18;font-size:10px}
+.lb-close{background:none;border:none;cursor:pointer;font-family:inherit;font-size:14px;color:#ff6b9d}
+.battle-bar{border-radius:10px;padding:10px;margin-bottom:8px;display:none;border:1px solid #ffcc0022;background:#0a0800}
+.battle-bar.active{display:block}
+.battle-title{font-size:10px;color:#ffcc00;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between}
+.battle-progress{height:5px;background:#1a1200;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.battle-fill{height:100%;width:0%;background:linear-gradient(90deg,#ffcc00,#ff6b00);border-radius:4px;transition:width 0.3s}
+.battle-hints{font-size:13px;display:flex;gap:6px;flex-wrap:wrap}
+.bh{padding:3px 8px;border-radius:4px;border:1px solid #ffcc0022;color:#ffcc0044;font-size:12px}
+.bh.done{background:#ffcc0022;border-color:#ffcc00;color:#ffcc00}
+.main-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.cam-section{flex-shrink:0}
+.cam-frame{position:relative;width:188px;height:141px;border-radius:10px;overflow:hidden;border:2px solid #C2185B;box-shadow:0 0 20px #C2185B33;transition:border-color 0.3s,box-shadow 0.3s}
+.cam-frame.goat{animation:goatborder 0.8s linear infinite}
+.cam-frame.locked{border-color:#ff6b6b!important;box-shadow:0 0 20px #ff6b6b55!important;animation:lockborder 1s ease-in-out infinite!important}
+@keyframes lockborder{0%,100%{box-shadow:0 0 10px #ff6b6b44}50%{box-shadow:0 0 30px #ff6b6b88}}
+@keyframes goatborder{0%{border-color:#ffcc00;box-shadow:0 0 28px #ffcc0088}50%{border-color:#ff006e;box-shadow:0 0 28px #ff006e88}100%{border-color:#ffcc00;box-shadow:0 0 28px #ffcc0088}}
+video{width:188px;height:141px;object-fit:cover;display:block;transform:scaleX(-1);filter:saturate(1.5) contrast(1.1)}
+canvas#ov{position:absolute;top:0;left:0;width:188px;height:141px;transform:scaleX(-1)}
+.corner{position:absolute;width:12px;height:12px;border-style:solid;transition:border-color 0.3s}
+.corner.tl{top:3px;left:3px;border-width:2px 0 0 2px}
+.corner.tr{top:3px;right:3px;border-width:2px 2px 0 0}
+.corner.bl{bottom:3px;left:3px;border-width:0 0 2px 2px}
+.corner.br{bottom:3px;right:3px;border-width:0 2px 2px 0}
+.hand-ind{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:1px;padding:2px;text-transform:uppercase;background:#00000077}
+.cam-st{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:1px;text-transform:uppercase;background:#00000077;padding:2px;color:#ff6b9d}
+.btn-cam{margin-top:5px;width:188px;border:none;color:#fff;padding:7px;border-radius:8px;font-family:inherit;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;background:linear-gradient(135deg,#C2185B,#ff006e)}
+.right-col{flex:1;min-width:178px;display:flex;flex-direction:column;gap:7px}
+.gesture-big{border-radius:12px;padding:12px;text-align:center;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:all 0.4s;border:1px solid #ffffff0a;background:#0a0a14}
+.gb-glow{position:absolute;inset:0;opacity:0;transition:opacity 0.4s;border-radius:12px}
+.g-emoji{font-size:28px;position:relative;z-index:1}
+.g-name{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px;transition:color 0.3s;position:relative;z-index:1}
+.g-sub{font-size:8px;color:#ffffff22;margin-top:2px;position:relative;z-index:1}
+.hints-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.hb{border-radius:8px;padding:6px 7px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.2s;font-family:inherit;border:1px solid #ffffff0a;background:#0a0a14}
+.hb:hover{transform:scale(1.03);border-color:#C2185B44}
+.hb.active{border-color:#C2185B;background:#C2185B11;box-shadow:0 0 10px #C2185B22}
+.hi{font-size:14px;flex-shrink:0}
+.ht{font-size:8px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.sc{background:#0a0a14;border-radius:10px;padding:10px 8px;text-align:center;transition:all 0.4s;border:1px solid #ffffff0a}
+.sc.glow{animation:scglow 1s ease-in-out infinite alternate}
+@keyframes scglow{0%{filter:brightness(1)}100%{filter:brightness(1.5)}}
+.sc-val{font-size:17px;font-weight:700}
+.sc-label{font-size:7px;color:#ffffff33;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.content-box{border-radius:12px;padding:14px;min-height:140px;position:relative;overflow:hidden;background:#0a0a14;border:1px solid #ffffff0a;animation:sdropin 0.7s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes sdropin{0%{transform:scale(0.2) translateY(-80px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.content-box::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:2px;animation:shim 2s linear infinite}
+@keyframes shim{0%{left:-100%}100%{left:100%}}
+.ct{font-size:13px;font-weight:700;margin-bottom:10px;letter-spacing:2px;text-transform:uppercase}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+.ci{border-radius:8px;padding:10px;text-align:center;animation:cin 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards;border:1px solid transparent;background:#050508}
+@keyframes cin{0%{transform:scale(0) translateY(-30px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.ci-v{font-size:18px;font-weight:700}
+.ci-l{font-size:8px;color:#ffffff33;margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+.quote-box{margin-top:10px;padding:10px 14px;border-radius:8px;background:#050508;animation:qin 0.5s ease-out 0.4s backwards;border-left:2px solid transparent}
+@keyframes qin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+.quote-text{font-size:11px;color:#ffffffaa;line-height:1.8;font-family:'Rajdhani',sans-serif;font-style:italic;font-weight:600}
+.quote-attr{font-size:8px;margin-top:4px;letter-spacing:1px;text-transform:uppercase;font-family:'Rajdhani',sans-serif}
+.heatmap-box{background:#0a0a14;border:1px solid #ffffff0a;border-radius:10px;padding:10px;margin-top:8px}
+.hm-title{font-size:7px;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.hm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hm-item{border-radius:6px;padding:5px 3px;text-align:center;border:1px solid #ffffff0a;transition:all 0.3s;background:#050508}
+.hm-emoji{font-size:12px}
+.hm-bar{height:3px;border-radius:2px;margin:3px 0;background:#ffffff08;overflow:hidden}
+.hm-fill{height:100%;border-radius:2px;transition:width 0.5s}
+.hm-count{font-size:7px;color:#ffffff33}
+.hm-fav{font-size:6px;color:#ffcc00;letter-spacing:1px;margin-top:1px}
+.creator-footer{text-align:center;margin-top:12px;padding:12px 0;border-top:0.5px solid #ffffff08}
+.cf-line{font-size:7px;color:#ffffff22;letter-spacing:3px;text-transform:uppercase;font-family:'Rajdhani',sans-serif}
+.cf-name{font-size:11px;font-weight:700;color:#C2185B;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.cf-role{font-size:7px;color:#ffffff33;letter-spacing:2px;margin-top:2px;font-family:'Rajdhani',sans-serif}
+.idle{text-align:center;padding:2rem 0;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#ffffff1a}
+.secret-hint{font-size:7px;letter-spacing:2px;text-align:right;opacity:0.2;text-transform:uppercase;margin-top:4px}
+.battle-start-btn{background:linear-gradient(135deg,#ffcc0011,#ff6b0011);border:1px solid #ffcc0022;color:#ffcc00;font-size:8px;font-weight:700;padding:7px;border-radius:8px;cursor:pointer;letter-spacing:2px;font-family:inherit;width:100%;text-transform:uppercase}
+</style>
+
+<!-- INTRO -->
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-logo">PitchHER · Gesture Experience</div>
+  <div class="intro-title">Smriti<br>Mandhana</div>
+  <div class="intro-sub">Queen of Cricket · Interactive Dashboard</div>
+  <div class="intro-line"></div>
+  <div class="intro-creator">Designed &amp; Built by <span>Amyuktha Gummadi</span></div>
+  <div class="intro-progress"><div class="intro-progress-fill"></div></div>
+</div>
+
+<!-- CELEBRATION -->
+<div class="celeb-overlay" id="celebOverlay">
+  <div class="celeb-bg" id="celebBg" style="--cc:#C2185B"></div>
+  <div class="celeb-parts" id="celebParts"></div>
+  <div class="celeb-emoji" id="celebEmoji">✌️</div>
+  <div class="celeb-name" id="celebName" style="color:#C2185B">T20 DOMINATION</div>
+  <div class="celeb-comm" id="celebComm">UNSTOPPABLE!</div>
+  <div class="celeb-creator">Gesture Dashboard · Amyuktha Gummadi</div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div class="lock-overlay" id="lockOverlay" style="display:none">
+  <div class="lock-rings">
+    <div class="lock-ring"></div><div class="lock-ring"></div><div class="lock-ring"></div>
+    <div class="lock-emoji">🔒</div>
+  </div>
+  <div class="lock-title">Dashboard Locked</div>
+  <div class="lock-sub">Gesture-based input validation active<br>Unauthorized access blocked</div>
+  <div class="lock-badge">✌️ Peace Sign to Unlock</div>
+  <div class="gg-wrap">
+    <div class="gg-title">Camera Gesture Reference</div>
+    <div class="gg-row">
+      <div class="gg-item"><span class="gg-emoji">✌️</span>T20/Unlock</div>
+      <div class="gg-item"><span class="gg-emoji">☝️</span>Test</div>
+      <div class="gg-item"><span class="gg-emoji">🖐️</span>ODI</div>
+      <div class="gg-item"><span class="gg-emoji">👍</span>Form</div>
+      <div class="gg-item"><span class="gg-emoji">🤙</span>Centuries</div>
+      <div class="gg-item"><span class="gg-emoji">👌</span>Fifties</div>
+      <div class="gg-item"><span class="gg-emoji">🤟</span>High Score</div>
+      <div class="gg-item"><span class="gg-emoji">🤛</span>Lock</div>
+    </div>
+  </div>
+  <div class="lock-creator-badge">
+    <div class="lcb-name">Amyuktha Gummadi</div>
+    <div class="lcb-role">Cybersecurity Graduate · PitchHER Creator</div>
+  </div>
+  <button class="lock-btn-manual" onclick="triggerUnlock()">Unlock Manually</button>
+</div>
+
+<canvas class="ripple-canvas" id="rippleCanvas"></canvas>
+<div class="app" id="app">
+  <canvas class="bg-canvas" id="bgCanvas"></canvas>
+  <div class="bg-grid"></div>
+  <div class="scanline" id="scanline" style="background:linear-gradient(90deg,transparent,#C2185B,transparent)"></div>
+  <div class="content">
+    <div class="header">
+      <div class="player-name">Smriti Mandhana</div>
+      <div class="player-sub">India Women · Queen of Cricket · Gesture Dashboard</div>
+      <div class="rank-row">
+        <div class="rank-pill" style="background:#0891b211;color:#38bdf8;border:0.5px solid #0891b233">ODI #1 World</div>
+        <div class="rank-pill" style="background:#d9770611;color:#fbbf24;border:0.5px solid #d9770633">T20I #3 World</div>
+        <div class="rank-pill" id="lockPill" style="background:#ff6b6b11;color:#ff6b6b;border:0.5px solid #ff6b6b33">🔒 Locked</div>
+      </div>
+      <div class="creator-bar">
+        <div class="cb-dot"></div>
+        <div class="cb-text">Designed by</div>
+        <div class="cb-name">Amyuktha Gummadi · Cybersecurity Graduate</div>
+      </div>
+    </div>
+    <div class="power-row">
+      <div class="power-wrap">
+        <div class="power-label">Legend power</div>
+        <div class="power-bar"><div class="power-fill" id="pFill"></div></div>
+      </div>
+      <div class="streak-badge" id="streakBadge">STREAK x0</div>
+      <button class="lock-btn" id="lockToggleBtn" onclick="triggerLock()">🔒 Lock</button>
+      <button class="lb-btn" onclick="toggleLB()">Board</button>
+    </div>
+    <div class="goat-banner" id="goatBanner">
+      <div class="goat-text">👑 GOAT MODE UNLOCKED 👑</div>
+      <div style="font-size:7px;color:#ffcc0044;letter-spacing:3px;margin-top:2px;text-transform:uppercase">Secret: ✌️ → ☝️ → 👍</div>
+    </div>
+    <div class="lb-panel" id="lbPanel">
+      <div class="lb-title">Top Streaks <button class="lb-close" onclick="toggleLB()">×</button></div>
+      <div id="lbRows"></div>
+    </div>
+    <div class="battle-bar" id="battleBar">
+      <div class="battle-title"><span>⚡ Gesture Battle</span><span id="battleTimer">10s</span></div>
+      <div class="battle-progress"><div class="battle-fill" id="battleFill"></div></div>
+      <div class="battle-hints" id="battleHints"></div>
+    </div>
+    <div class="main-row">
+      <div class="cam-section">
+        <div class="cam-frame locked" id="camFrame">
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="ov"></canvas>
+          <div class="corner tl" style="border-color:#ff6b6b"></div>
+          <div class="corner tr" style="border-color:#ff6b6b"></div>
+          <div class="corner bl" style="border-color:#ff6b6b"></div>
+          <div class="corner br" style="border-color:#ff6b6b"></div>
+          <div class="hand-ind" id="handInd" style="color:#ff6b6b">LOCKED 🔒</div>
+          <div class="cam-st" id="camSt">Show ✌️ to unlock</div>
+        </div>
+        <button class="btn-cam" id="camBtn" onclick="toggleCam()">Activate Camera</button>
+      </div>
+      <div class="right-col">
+        <div class="gesture-big" id="gBig">
+          <div class="gb-glow" id="gBigGlow"></div>
+          <div class="g-emoji" id="gEmoji">🔒</div>
+          <div class="g-name" id="gName" style="color:#ff6b6b">Dashboard Locked</div>
+          <div class="g-sub" id="gSub">Show ✌️ to unlock</div>
+        </div>
+        <div class="hints-grid">
+          <div class="hb" id="hb-t20" onclick="activate('t20')" style="border-color:#ff006e22"><span class="hi">✌️</span><span class="ht" style="color:#ff6b9d">T20 stats</span></div>
+          <div class="hb" id="hb-test" onclick="activate('test')" style="border-color:#7c3aed22"><span class="hi">☝️</span><span class="ht" style="color:#a78bfa">Test stats</span></div>
+          <div class="hb" id="hb-odi" onclick="activate('odi')" style="border-color:#0891b222"><span class="hi">🖐️</span><span class="ht" style="color:#38bdf8">ODI stats</span></div>
+          <div class="hb" id="hb-form" onclick="activate('form')" style="border-color:#16a34a22"><span class="hi">👍</span><span class="ht" style="color:#4ade80">Recent form</span></div>
+          <div class="hb" id="hb-centuries" onclick="activate('centuries')" style="border-color:#d9770622"><span class="hi">🤙</span><span class="ht" style="color:#fbbf24">Centuries</span></div>
+          <div class="hb" id="hb-fifties" onclick="activate('fifties')" style="border-color:#0891b222"><span class="hi">👌</span><span class="ht" style="color:#38bdf8">Fifties</span></div>
+          <div class="hb" id="hb-hs" onclick="activate('hs')" style="border-color:#7c3aed22"><span class="hi">🤟</span><span class="ht" style="color:#a78bfa">High score</span></div>
+          <div class="hb" onclick="triggerLock()" style="border-color:#ff6b6b22"><span class="hi">🤛</span><span class="ht" style="color:#ff6b6b">Lock</span></div>
+        </div>
+        <button class="battle-start-btn" onclick="startBattle()">⚡ Start Battle Mode</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="sc" id="sc0"><div class="sc-val" style="color:#ff6b9d">4,283</div><div class="sc-label">T20I runs</div></div>
+      <div class="sc" id="sc1"><div class="sc-val" style="color:#38bdf8">3,748</div><div class="sc-label">ODI runs</div></div>
+      <div class="sc" id="sc2"><div class="sc-val" style="color:#fbbf24">13</div><div class="sc-label">Centuries</div></div>
+      <div class="sc" id="sc3"><div class="sc-val" style="color:#a78bfa">135</div><div class="sc-label">High score</div></div>
+    </div>
+    <div id="mainContent">
+      <div class="content-box"><div class="idle">🔒 Unlock with ✌️ to explore stats</div></div>
+    </div>
+    <div class="heatmap-box">
+      <div class="hm-title">Gesture Heatmap · Your Usage</div>
+      <div class="hm-grid" id="hmGrid"></div>
+    </div>
+    <div class="creator-footer">
+      <div class="cf-line">Designed &amp; Built by</div>
+      <div class="cf-name">Amyuktha Gummadi</div>
+      <div class="cf-role">Cybersecurity Graduate · PitchHER Creator</div>
+    </div>
+    <div class="secret-hint">🔒 Fist=Lock · ✌️=Unlock+T20 · GOAT: ✌️→☝️→👍</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+<script>
+setTimeout(()=>{const intro=document.getElementById('introOverlay');intro.style.transition='opacity 0.8s ease-out';intro.style.opacity='0';setTimeout(()=>{intro.style.display='none';document.getElementById('lockOverlay').style.display='flex'},800)},3600);
+
+const C={t20:'#ff006e',test:'#7c3aed',odi:'#0891b2',form:'#16a34a',centuries:'#d97706',fifties:'#0891b2',hs:'#7c3aed',goat:'#ffcc00'};
+const VOICE={
+  unlock:["Welcome to the world of the Queen of Cricket!"],
+  lock:["Dashboard locked. Show the peace sign to unlock."],
+  t20:["T20 domination! Explosive batting at its finest!","Fast, fearless and unstoppable in T20 cricket!"],
+  test:["Test cricket excellence! The ultimate format, mastered!","Patience, precision and pure class in the longest format!"],
+  odi:["ODI masterclass! Number one in the world!","The best fifty over batter on the planet right now!"],
+  form:["On fire! Recent form is absolutely sensational!","Hot streak! Watch out world, she is in the zone!"],
+  centuries:["Thirteen international centuries and counting!","Century after century! Pure genius with the bat!"],
+  fifties:["Sixty one half centuries! Consistency is the name of the game!"],
+  hs:["Record breaker! One hundred and thirty five the highest!","History maker! The high scores just keep coming!"],
+  goat:["The greatest of all time has been unlocked! Welcome to GOAT mode!"],
+  battle_start:["Battle mode! Show the gestures as fast as you can!"],
+  battle_won:["Battle won! You are an absolute legend!"],
+  battle_lose:["Time is up! Give it another shot!"]
+};
+const COMM=['MAGNIFICENT!','WHAT A LEGEND!','UNSTOPPABLE!','GOAT ENERGY!','WORLD CLASS!','ON FIRE!','ICONIC!','SIMPLY THE BEST!','EXTRAORDINARY!'];
+const QUOTES={
+  t20:["I love T20 because every ball matters.","Strike rate is everything in this format."],
+  test:["Test cricket tests your character, not just your skill.","Five days of cricket teaches you patience."],
+  odi:["ODIs are the perfect balance of attack and defence.","I want to be the best ODI batter in the world."],
+  form:["I just want to contribute to the team winning.","Every innings is a fresh start for me."],
+  centuries:["A century means nothing if the team doesn't win.","The first fifty is the hardest. After that, it flows."],
+  fifties:["A fifty is a start, not a finish.","Converting fifties to hundreds is my biggest goal."],
+  hs:["My best innings are when I forget the score.","Every record is meant to be broken — even by me."],
+  goat:["I want young girls to see me and believe they can do it too.","Legacy is not about records. It's about impact."]
+};
+const STATS={
+  t20:{emoji:'✌️',name:'T20I Domination',color:C.t20,items:[{v:'4,283',l:'Runs'},{v:'158',l:'Innings'},{v:'26.9',l:'Average'},{v:'128.4',l:'SR'},{v:'3',l:'Centuries'},{v:'32',l:'Fifties'},{v:'116',l:'High score'},{v:'#3',l:'ICC Ranking'}]},
+  test:{emoji:'☝️',name:'Test Excellence',color:C.test,items:[{v:'1,054',l:'Runs'},{v:'24',l:'Innings'},{v:'48.0',l:'Average'},{v:'60.1',l:'SR'},{v:'3',l:'Centuries'},{v:'5',l:'Fifties'},{v:'127',l:'High score'},{v:'Elite',l:'Status'}]},
+  odi:{emoji:'🖐️',name:'ODI Masterclass',color:C.odi,items:[{v:'3,748',l:'Runs'},{v:'87',l:'Innings'},{v:'47.0',l:'Average'},{v:'88.6',l:'SR'},{v:'7',l:'Centuries'},{v:'24',l:'Fifties'},{v:'135',l:'High score'},{v:'#1',l:'ICC Ranking'}]},
+  form:{emoji:'👍',name:'Recent Form vs Australia 2026',color:C.form,items:[{v:'82',l:'Sydney T20I'},{v:'58',l:'Adelaide ODI'},{v:'31',l:'Melbourne ODI'},{v:'0',l:'Hobart ODI'},{v:'10&24',l:'Mullanpur Test'},{v:'#1',l:'ODI World'},{v:'#3',l:'T20I World'},{v:'Fire',l:'Form'}]},
+  centuries:{emoji:'🤙',name:'Century Machine',color:C.centuries,items:[{v:'7',l:'ODI tons'},{v:'3',l:'T20I tons'},{v:'3',l:'Test tons'},{v:'13',l:'Total tons'},{v:'SA',l:'Most vs'},{v:'ENG',l:'2nd most'},{v:'2022',l:'Best year'},{v:'3',l:'Consecutive'}]},
+  fifties:{emoji:'👌',name:'Fifty Factory',color:C.fifties,items:[{v:'24',l:'ODI fifties'},{v:'32',l:'T20I fifties'},{v:'5',l:'Test fifties'},{v:'61',l:'Total'},{v:'SA',l:'Most vs'},{v:'2023',l:'Best year'},{v:'13%',l:'Conversion'},{v:'Consistent',l:'Rating'}]},
+  hs:{emoji:'🤟',name:'Record Breaker',color:C.hs,items:[{v:'135',l:'ODI HS'},{v:'116',l:'T20I HS'},{v:'127',l:'Test HS'},{v:'224*',l:'Domestic HS'},{v:'vs SA',l:'ODI HS vs'},{v:'vs AUS',l:'T20I HS vs'},{v:'2018',l:'T20I HS yr'},{v:'2022',l:'Test HS yr'}]},
+  goat:{emoji:'👑',name:'GOAT MODE',color:C.goat,items:[{v:'#1',l:'ODI World'},{v:'#3',l:'T20I World'},{v:'224*',l:'Domestic HS'},{v:'2013',l:'First 200'},{v:'1B+',l:'Indian fans'},{v:'13',l:'Int. centuries'},{v:'Legend',l:'Forever'},{v:'GOAT',l:'Status'}]}
+};
+const GOAT_SEQ=['t20','test','form'];
+let goatProg=[],goatActive=false,locked=true;
+let camOn=false,mpH=null,mpC=null,lastDetected='',detectCount=0;
+let power=0,streak=0,streakTimer=null;
+let battleActive=false,battleInterval=null,battleSeq=[],battleDone=[];
+let heatmap={t20:0,test:0,odi:0,form:0,centuries:0,fifties:0,hs:0};
+let leaderboard=[],celebTO=null;
+try{leaderboard=JSON.parse(localStorage.getItem('smriti_ag')||'[]')}catch(e){}
+
+const rc=document.getElementById('rippleCanvas'),rctx=rc.getContext('2d');let ripples=[];
+function resizeRC(){rc.width=rc.offsetWidth;rc.height=Math.max(rc.offsetHeight,800)}
+resizeRC();window.addEventListener('resize',resizeRC);
+function addRipple(c){ripples.push({x:Math.random()*rc.width,y:Math.random()*rc.height,r:0,color:c,alpha:0.6,speed:6})}
+function animRC(){rctx.clearRect(0,0,rc.width,rc.height);ripples=ripples.filter(r=>r.alpha>0.01);ripples.forEach(r=>{rctx.beginPath();rctx.arc(r.x,r.y,r.r,0,Math.PI*2);rctx.strokeStyle=r.color;rctx.lineWidth=1.5;rctx.globalAlpha=r.alpha;rctx.stroke();rctx.globalAlpha=1;r.r+=r.speed;r.alpha*=0.96});requestAnimationFrame(animRC)}
+animRC();
+
+const bgc=document.getElementById('bgCanvas'),bctx=bgc.getContext('2d');let bgP=[];
+function resizeBG(){bgc.width=bgc.offsetWidth;bgc.height=bgc.offsetHeight||800;if(!bgP.length){for(let i=0;i<30;i++)bgP.push({x:Math.random()*bgc.width,y:Math.random()*bgc.height,r:Math.random()*1.5+0.5,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,alpha:Math.random()*0.3+0.1,color:Math.random()>0.5?'#C2185B':'#ff006e'})}}
+resizeBG();window.addEventListener('resize',resizeBG);
+function animBG(){bctx.clearRect(0,0,bgc.width,bgc.height);bgP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=bgc.width;if(p.x>bgc.width)p.x=0;if(p.y<0)p.y=bgc.height;if(p.y>bgc.height)p.y=0;bctx.beginPath();bctx.arc(p.x,p.y,p.r,0,Math.PI*2);bctx.fillStyle=p.color;bctx.globalAlpha=p.alpha;bctx.fill();bctx.globalAlpha=1});requestAnimationFrame(animBG)}
+animBG();
+
+function speak(t){try{if(!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=0.9;u.pitch=1.05;u.volume=1.0;const vs=window.speechSynthesis.getVoices();const v=vs.find(v=>v.lang.startsWith('en-')&&(v.name.includes('Female')||v.name.includes('Samantha')||v.name.includes('Karen')))||vs.find(v=>v.lang.startsWith('en'))||vs[0];if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){}}
+function gv(k){const a=VOICE[k]||VOICE.t20;return a[Math.floor(Math.random()*a.length)]}
+
+function showCeleb(key,color,emoji,name,comm){
+  document.getElementById('celebBg').style.setProperty('--cc',color);
+  document.getElementById('celebEmoji').textContent=emoji;
+  document.getElementById('celebName').textContent=name;
+  document.getElementById('celebName').style.color=color;
+  document.getElementById('celebComm').textContent=comm;
+  const cp=document.getElementById('celebParts');cp.innerHTML='';
+  for(let i=0;i<24;i++){const p=document.createElement('div');p.style.cssText=`position:absolute;width:${4+Math.random()*10}px;height:${4+Math.random()*10}px;background:${color};border-radius:50%;left:${Math.random()*100}%;top:${Math.random()*100}%;animation:pfade ${0.7+Math.random()*0.8}s ease-out ${Math.random()*0.5}s forwards;--dx:${(Math.random()-0.5)*220}px;--dy:${(Math.random()-0.5)*220}px`;cp.appendChild(p)}
+  document.getElementById('celebOverlay').classList.add('show');
+  setTimeout(()=>speak(gv(key)),200);
+  clearTimeout(celebTO);celebTO=setTimeout(()=>document.getElementById('celebOverlay').classList.remove('show'),2400);
+}
+
+function spawnParticles(color){
+  const app=document.getElementById('app'),gb=document.getElementById('gBig').getBoundingClientRect(),ar=app.getBoundingClientRect();
+  const cx=gb.left-ar.left+gb.width/2,cy=gb.top-ar.top+gb.height/2;
+  for(let i=0;i<18;i++){const p=document.createElement('div');p.className='particle';const a=Math.random()*Math.PI*2,d=60+Math.random()*100,s=3+Math.random()*8;p.style.cssText=`left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;background:${color};border-radius:50%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;app.appendChild(p);setTimeout(()=>p.remove(),1200)}
+}
+
+function spawnBall(color){
+  const app=document.getElementById('app'),b=document.createElement('div');b.className='ball';
+  const sy=20+Math.random()*80,ey=180+Math.random()*180,dur=(0.5+Math.random()*0.7).toFixed(2)+'s';
+  b.style.cssText=`--sx:-20px;--sy:${sy}px;--ex:${app.offsetWidth+20}px;--ey:${ey}px;--dur:${dur};background:radial-gradient(circle at 35% 35%,#fff,${color})`;
+  app.appendChild(b);setTimeout(()=>b.remove(),1500);
+}
+
+function setCorners(color){document.querySelectorAll('.corner').forEach(c=>c.style.borderColor=color)}
+
+function triggerLock(){
+  locked=true;lastDetected='';detectCount=0;
+  document.getElementById('lockOverlay').style.display='flex';
+  document.getElementById('camFrame').classList.add('locked');
+  document.getElementById('gEmoji').textContent='🔒';
+  document.getElementById('gName').textContent='Dashboard Locked';
+  document.getElementById('gName').style.color='#ff6b6b';
+  document.getElementById('gBigGlow').style.cssText='opacity:1;background:radial-gradient(circle,#ff6b6b11,transparent)';
+  document.getElementById('gSub').textContent='Show ✌️ Peace Sign to unlock';
+  document.getElementById('lockToggleBtn').textContent='🔒 Locked';
+  document.getElementById('lockPill').textContent='🔒 Locked';
+  document.getElementById('lockPill').style.cssText='background:#ff6b6b11;color:#ff6b6b;border:0.5px solid #ff6b6b33;font-size:8px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px;text-transform:uppercase';
+  document.getElementById('scanline').style.background='linear-gradient(90deg,transparent,#ff6b6b,transparent)';
+  setCorners('#ff6b6b');speak(gv('lock'));
+}
+
+function triggerUnlock(){
+  locked=false;lastDetected='';detectCount=0;
+  document.getElementById('lockOverlay').style.display='none';
+  document.getElementById('camFrame').classList.remove('locked');
+  document.getElementById('lockToggleBtn').textContent='🔒 Lock';
+  document.getElementById('lockPill').textContent='✅ Unlocked';
+  document.getElementById('lockPill').style.cssText='background:#16a34a11;color:#4ade80;border:0.5px solid #16a34a33;font-size:8px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px;text-transform:uppercase';
+  document.getElementById('camFrame').style.borderColor='#C2185B';
+  document.getElementById('camFrame').style.boxShadow='0 0 20px #C2185B33';
+  document.getElementById('gEmoji').textContent='👋';
+  document.getElementById('gName').textContent='Show a gesture!';
+  document.getElementById('gName').style.color='#C2185B';
+  document.getElementById('gBigGlow').style.cssText='opacity:1;background:radial-gradient(circle,#C2185B11,transparent)';
+  document.getElementById('gSub').textContent='Any gesture to explore stats!';
+  document.getElementById('mainContent').innerHTML='<div class="content-box"><div class="idle">Show a gesture or tap a hint above</div></div>';
+  document.getElementById('scanline').style.background='linear-gradient(90deg,transparent,#C2185B,transparent)';
+  setCorners('#C2185B');
+  showCeleb('unlock','#4ade80','🔓','WELCOME — QUEEN OF CRICKET','Access Granted!');
+  for(let i=0;i<4;i++)setTimeout(()=>addRipple('#4ade80'),i*120);
+  for(let i=0;i<3;i++)setTimeout(()=>spawnBall('#4ade80'),i*100);
+}
+
+function animateCounter(el,target,color){
+  const n=parseFloat(String(target).replace(/[,\*\#\+a-zA-Z]/g,''));
+  if(isNaN(n)){el.textContent=target;el.style.color=color;return}
+  let st=null;
+  function step(ts){if(!st)st=ts;const p=Math.min((ts-st)/900,1),e=1-Math.pow(1-p,3),c=Math.floor(e*n);el.style.color=color;el.textContent=String(target).includes(',')?(c>=1000?(Math.floor(c/1000)+','+(c%1000).toString().padStart(3,'0')):String(c)):String(target).replace(/[\d.]+/,String(c));if(p<1)requestAnimationFrame(step);else el.textContent=target}
+  requestAnimationFrame(step);
+}
+
+function updateHeatmap(){
+  const keys=Object.keys(heatmap),max=Math.max(...Object.values(heatmap),1);
+  const fav=keys.reduce((a,b)=>heatmap[a]>=heatmap[b]?a:b);
+  const em={t20:'✌️',test:'☝️',odi:'🖐️',form:'👍',centuries:'🤙',fifties:'👌',hs:'🤟'};
+  document.getElementById('hmGrid').innerHTML=keys.map(k=>`<div class="hm-item" style="${heatmap[k]>0?`border-color:${C[k]}22`:''}"><div class="hm-emoji">${em[k]}</div><div class="hm-bar"><div class="hm-fill" style="width:${(heatmap[k]/max)*100}%;background:${C[k]}"></div></div><div class="hm-count" style="${heatmap[k]>0?`color:${C[k]}`:''}">x${heatmap[k]}</div>${k===fav&&heatmap[k]>0?'<div class="hm-fav">FAV</div>':''}</div>`).join('');
+}
+
+function toggleLB(){
+  const p=document.getElementById('lbPanel');
+  if(p.classList.contains('show')){p.classList.remove('show');return}
+  const rows=document.getElementById('lbRows');
+  if(!leaderboard.length){rows.innerHTML='<div style="color:#ffffff22;font-size:10px;text-align:center;padding:8px">No records yet!</div>';p.classList.add('show');return}
+  rows.innerHTML=[...leaderboard].sort((a,b)=>b.score-a.score).slice(0,5).map((r,i)=>`<div class="lb-row"><span style="color:#ff6b9d;font-weight:700;width:20px">#${i+1}</span><span style="flex:1;color:#fff">${r.name}</span><span style="color:#ffcc00;font-weight:700">${r.score}x</span><span style="color:#ffffff22;font-size:8px;margin-left:8px">${r.date}</span></div>`).join('');
+  p.classList.add('show');
+}
+
+function saveLB(s){leaderboard.push({score:s,name:'You',date:new Date().toLocaleDateString()});leaderboard.sort((a,b)=>b.score-a.score);leaderboard=leaderboard.slice(0,10);try{localStorage.setItem('smriti_ag',JSON.stringify(leaderboard))}catch(e){}}
+function checkGoat(k){goatProg.push(k);if(goatProg.length>3)goatProg.shift();if(JSON.stringify(goatProg)===JSON.stringify(GOAT_SEQ)){goatProg=[];triggerGoat()}}
+function triggerGoat(){
+  goatActive=true;document.getElementById('goatBanner').classList.add('show');document.getElementById('camFrame').classList.add('goat');
+  showCeleb('goat','#ffcc00','👑','GOAT MODE — LEGEND UNLOCKED','The Greatest Of All Time!');
+  for(let i=0;i<6;i++)setTimeout(()=>spawnBall('#ffcc00'),i*100);
+  for(let i=0;i<4;i++)setTimeout(()=>addRipple('#ffcc00'),i*150);
+  setTimeout(()=>renderStats('goat'),2500);
+  setTimeout(()=>{goatActive=false;document.getElementById('goatBanner').classList.remove('show');document.getElementById('camFrame').classList.remove('goat');document.getElementById('camFrame').style.borderColor='#C2185B';document.getElementById('camFrame').style.boxShadow='0 0 20px #C2185B33'},9000);
+}
+
+const BATTLE_SEQS=[['t20','odi','form'],['test','hs','centuries'],['odi','form','test','hs']];
+function startBattle(){if(locked||battleActive)return;battleActive=true;battleDone=[];battleSeq=[...BATTLE_SEQS[Math.floor(Math.random()*BATTLE_SEQS.length)]];let t=10;document.getElementById('battleBar').classList.add('active');updateBattleUI();battleInterval=setInterval(()=>{t--;document.getElementById('battleTimer').textContent=t+'s';document.getElementById('battleFill').style.width=((10-t)/10*100)+'%';if(t<=0){clearInterval(battleInterval);endBattle(false)}},1000);speak(gv('battle_start'))}
+function updateBattleUI(){const em={t20:'✌️',test:'☝️',odi:'🖐️',form:'👍',centuries:'🤙',fifties:'👌',hs:'🤟'};document.getElementById('battleHints').innerHTML=battleSeq.map(k=>`<span class="bh${battleDone.includes(k)?' done':''}">${em[k]||k}</span>`).join('')}
+function checkBattle(k){if(!battleActive)return;const next=battleSeq.find(k=>!battleDone.includes(k));if(k===next){battleDone.push(k);updateBattleUI();if(battleDone.length===battleSeq.length){clearInterval(battleInterval);endBattle(true)}}}
+function endBattle(won){battleActive=false;clearInterval(battleInterval);setTimeout(()=>document.getElementById('battleBar').classList.remove('active'),2000);if(won){speak(gv('battle_won'));power=Math.min(100,power+25);document.getElementById('pFill').style.width=power+'%';for(let i=0;i<5;i++)setTimeout(()=>spawnBall('#ffcc00'),i*100)}else speak(gv('battle_lose'))}
+
+function renderStats(key){
+  const d=STATS[key];if(!d)return;
+  const q=(QUOTES[key]||[])[Math.floor(Math.random()*(QUOTES[key]||[]).length)];
+  document.getElementById('mainContent').innerHTML=`<div class="content-box" style="border-color:${d.color}33">
+    <div class="ct" style="color:${d.color}">${d.emoji} ${d.name}</div>
+    <div class="cg">${d.items.map((it,i)=>`<div class="ci" style="animation-delay:${i*0.05}s;border-color:${d.color}22"><div class="ci-v" id="civ${i}" style="color:${d.color}">${it.v}</div><div class="ci-l">${it.l}</div></div>`).join('')}</div>
+    ${q?`<div class="quote-box" style="border-left-color:${d.color}"><div class="quote-text">"${q}"</div><div class="quote-attr" style="color:${d.color}">— Queen of Cricket</div></div>`:''}
+  </div>`;
+  d.items.forEach((it,i)=>{const el=document.getElementById('civ'+i);if(el)setTimeout(()=>animateCounter(el,it.v,d.color),i*60)});
+}
+
+function activate(key){
+  if(locked){if(key==='t20'){triggerUnlock();setTimeout(()=>activate('t20'),2800);}return}
+  if(!STATS[key])return;
+  checkGoat(key);checkBattle(key);
+  if(key!=='goat')heatmap[key]=(heatmap[key]||0)+1;
+  updateHeatmap();
+  const d=STATS[key];
+  showCeleb(key,d.color,d.emoji,d.name.toUpperCase(),COMM[Math.floor(Math.random()*COMM.length)]);
+  document.getElementById('gEmoji').textContent=d.emoji;
+  document.getElementById('gName').textContent=d.name;
+  document.getElementById('gName').style.color=d.color;
+  document.getElementById('gBigGlow').style.cssText=`opacity:1;background:radial-gradient(circle,${d.color}22,transparent)`;
+  document.getElementById('gSub').textContent='Gesture locked in!';
+  document.querySelectorAll('.hb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('hb-'+key)?.classList.add('active');
+  if(!goatActive){
+    document.querySelectorAll('.sc').forEach(c=>{c.classList.remove('glow');c.style.borderColor='';c.style.boxShadow=''});
+    const map={t20:0,form:0,odi:1,fifties:1,centuries:2,hs:3,test:3};
+    const idx=map[key];
+    if(idx!=null){const sc=document.getElementById('sc'+idx);sc.classList.add('glow');sc.style.borderColor=d.color+'44';sc.style.boxShadow=`0 0 16px ${d.color}33`}
+  }
+  if(key==='centuries'){
+    const app=document.getElementById('app'),gb=document.getElementById('gBig').getBoundingClientRect(),ar=app.getBoundingClientRect();
+    const el=document.createElement('div');el.className='shaka-pop';el.style.cssText=`left:${gb.left-ar.left+gb.width/2}px;top:${gb.top-ar.top+gb.height/2}px`;el.textContent='🤙';app.appendChild(el);setTimeout(()=>el.remove(),1500);
+  }
+  document.getElementById('scanline').style.background=`linear-gradient(90deg,transparent,${d.color},transparent)`;
+  document.getElementById('camFrame').style.borderColor=d.color;
+  document.getElementById('camFrame').style.boxShadow=`0 0 20px ${d.color}44`;
+  setCorners(d.color);
+  power=Math.min(100,power+10);document.getElementById('pFill').style.width=power+'%';
+  streak++;clearTimeout(streakTimer);
+  streakTimer=setTimeout(()=>{if(streak>1)saveLB(streak);streak=0;document.getElementById('streakBadge').textContent='STREAK x0';document.getElementById('streakBadge').className='streak-badge';document.getElementById('streakBadge').style.cssText=''},3500);
+  const sb=document.getElementById('streakBadge');sb.textContent=`STREAK x${streak}`;
+  if(streak>=5){sb.className='streak-badge mega';sb.style.cssText='background:#ffcc00;color:#000;border:1px solid #ffcc0044;min-width:72px;text-align:center;padding:4px 10px;border-radius:20px'}
+  else if(streak>=3){sb.className='streak-badge mega';sb.style.cssText='background:#ff006e;color:#fff;border:1px solid #ff006e44;min-width:72px;text-align:center;padding:4px 10px;border-radius:20px'}
+  else sb.className='streak-badge';
+  spawnParticles(d.color);
+  for(let i=0;i<2;i++)setTimeout(()=>addRipple(d.color),i*150);
+  for(let i=0;i<2;i++)setTimeout(()=>spawnBall(d.color),i*110);
+  setTimeout(()=>renderStats(key),2500);
+}
+
+function classify(lm){
+  function ext(t,p){return lm[t].y<lm[p].y}
+  const idx=ext(8,6),mid=ext(12,10),ring=ext(16,14),pink=ext(20,18);
+  const tUp=lm[4].y<lm[3].y;
+  const thumbIndexD=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
+  const shakaD=Math.hypot(lm[4].x-lm[20].x,lm[4].y-lm[20].y);
+  if(!idx&&!mid&&!ring&&!pink&&!tUp) return 'fist';
+  if(idx&&mid&&!ring&&!pink) return 't20';
+  if(idx&&!mid&&!ring&&!pink) return 'test';
+  if(idx&&mid&&ring&&pink) return 'odi';
+  if(!idx&&!mid&&!ring&&!pink&&tUp) return 'form';
+  if(idx&&pink&&!mid&&!ring) return 'hs';
+  if(shakaD>0.28&&!idx&&!mid&&!ring&&pink) return 'centuries';
+  if(thumbIndexD<0.09&&mid&&ring&&pink) return 'fifties';
+  return null;
+}
+
+function onRes(res){
+  const cv=document.getElementById('ov'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!res.multiHandLandmarks||!res.multiHandLandmarks.length){
+    document.getElementById('handInd').textContent=locked?'LOCKED 🔒':'—';
+    document.getElementById('handInd').style.color=locked?'#ff6b6b':'#ffffff22';
+    document.getElementById('camSt').textContent=locked?'Show ✌️ to unlock':'Show a gesture';
+    lastDetected='';detectCount=0;return;
+  }
+  const lm=res.multiHandLandmarks[0];
+  ctx.strokeStyle=locked?'#ff6b6b':'#C2185B';ctx.lineWidth=1.5;
+  [[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20],[0,5,9,13,17]].forEach(g=>{ctx.beginPath();g.forEach((i,j)=>{j===0?ctx.moveTo(lm[i].x*188,lm[i].y*141):ctx.lineTo(lm[i].x*188,lm[i].y*141)});ctx.stroke()});
+  lm.forEach(p=>{ctx.fillStyle=locked?'#ff6b6b':'#ff6b9d';ctx.beginPath();ctx.arc(p.x*188,p.y*141,3,0,Math.PI*2);ctx.fill()});
+  const key=classify(lm);
+  const names={t20:'T20 ✌️',test:'Test ☝️',odi:'ODI 🖐️',form:'Form 👍',centuries:'Cents 🤙',fifties:'Fifties 👌',hs:'HS 🤟',fist:'Lock 🤛'};
+  document.getElementById('handInd').textContent=locked?(key==='t20'?'✌️ UNLOCKING...':'🔒 SHOW ✌️'):(names[key]||'Reading...');
+  document.getElementById('handInd').style.color=locked?(key==='t20'?'#4ade80':'#ff6b6b'):'#4ade80';
+  document.getElementById('camSt').textContent=locked?(key==='t20'?'Hold steady...':'Show ✌️'):(key?names[key]:'Show a gesture');
+  if(key===lastDetected){detectCount++}else{lastDetected=key;detectCount=1}
+  if(detectCount===4){
+    detectCount=0;
+    if(locked){if(key==='t20')triggerUnlock()}
+    else{if(key==='fist')triggerLock();else if(key)activate(key)}
+  }
+}
+
+async function toggleCam(){
+  const btn=document.getElementById('camBtn');
+  if(camOn){if(mpC)mpC.stop();camOn=false;btn.textContent='Activate Camera';document.getElementById('camSt').textContent=locked?'Show ✌️ to unlock':'Camera offline';return}
+  btn.textContent='Loading...';btn.disabled=true;
+  try{
+    mpH=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+    mpH.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:0.75,minTrackingConfidence:0.6});
+    mpH.onResults(onRes);
+    const v=document.getElementById('vid'),ov=document.getElementById('ov');
+    ov.width=188;ov.height=141;
+    mpC=new Camera(v,{onFrame:async()=>{await mpH.send({image:v})},width:188,height:141});
+    await mpC.start();
+    camOn=true;btn.textContent='Deactivate';btn.disabled=false;
+    document.getElementById('camSt').textContent=locked?'Show ✌️ to unlock':'Tracking active';
+    window.speechSynthesis.getVoices();
+  }catch(e){btn.textContent='Use click mode';btn.disabled=false;document.getElementById('camSt').textContent='Camera unavailable'}
+}
+updateHeatmap();
+</script>
